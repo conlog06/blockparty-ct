@@ -623,7 +623,8 @@ public class Game {
         target = null;
         grid = null;
         bar.color(BossBar.Color.PINK);
-        String after = plugin.getConfig().getString("game.after-game", "requeue");
+        // gemeinsamer Server: nach dem Spiel immer zurück in die Turnier-Lobby
+        String after = TurnierHook.shared() ? "lobby" : plugin.getConfig().getString("game.after-game", "requeue");
         for (Player p : online()) {
             if (after.equalsIgnoreCase("lobby") && plugin.toLobby(p)) continue;
             toWaiting(p);

@@ -37,7 +37,8 @@ public class GameListener implements Listener {
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
-        if (!plugin.getConfig().getBoolean("game.autojoin", true)) return;
+        // gemeinsamer Server mit dem Turnier-Plugin: niemanden automatisch ins Spiel holen
+        if (!plugin.getConfig().getBoolean("game.autojoin", true) || de.crafterteam.blockparty.bridge.TurnierHook.shared()) return;
         Player p = event.getPlayer();
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (!p.isOnline() || game(p) != null) return;
