@@ -26,6 +26,12 @@ darauf steht, fällt. Der Letzte gewinnt. Neuaufbau des alten BlockParty-Plugins
   `/lobby` und `/hub` über BungeeCord.
 - **Automatisches Setup** statt Positionen von Hand.
 
+## Gemeinsamer Server mit dem Turnier-Plugin
+
+Läuft auf demselben Server das Turnier-Plugin als Host mit `shared-server: true`, schaltet BlockParty von selbst um:
+kein automatisches Beitreten, `/lobby` und das Spielende führen in die Turnier-Lobby. Auf einem eigenen
+BlockParty-Server ändert sich nichts.
+
 ## Befehle
 
 | Befehl | Recht |

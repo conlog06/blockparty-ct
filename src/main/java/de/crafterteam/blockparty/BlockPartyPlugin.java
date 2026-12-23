@@ -82,7 +82,7 @@ public class BlockPartyPlugin extends JavaPlugin implements PluginMessageListene
             games.start();
             hologram.start();
         });
-        getLogger().info("BlockParty gestartet.");
+        getLogger().info("BlockParty gestartet." + (de.crafterteam.blockparty.bridge.TurnierHook.shared() ? " Gemeinsamer Server mit dem Turnier-Plugin erkannt." : ""));
     }
 
     @Override
@@ -169,6 +169,12 @@ public class BlockPartyPlugin extends JavaPlugin implements PluginMessageListene
 
     /** Schickt den Spieler auf den Lobby-Server. @return false, wenn keiner eingetragen ist */
     public boolean toLobby(Player p) {
+        if (de.crafterteam.blockparty.bridge.TurnierHook.shared()) {
+            // gemeinsamer Server: Spiel verlassen und zurück in die Turnier-Lobby
+            de.crafterteam.blockparty.game.Game game = games.of(p);
+            if (game != null) game.leave(p);
+            return de.crafterteam.blockparty.bridge.TurnierHook.toLobby(p);
+        }
         String server = getConfig().getString("lobby-server", "");
         if (server == null || server.isEmpty()) return false;
         ByteArrayDataOutput out = ByteStreams.newDataOutput();
