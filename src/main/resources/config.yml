@@ -1,0 +1,70 @@
+# ============================================================
+#  BlockParty - CrafterTeam
+# ============================================================
+# Beim ersten Start richtet sich das Plugin selbst ein: MySQL wird aus dem LobbySystem
+# uebernommen und eine fertige Arena gebaut. /bp setup zeigt, ob noch etwas fehlt.
+
+storage:
+  # sqlite = nur dieser Server | mysql = netzwerkweit
+  type: sqlite
+  mysql:
+    host: localhost
+    port: 3306
+    database: crafterteam
+    user: root
+    password: ''
+
+# BungeeCord-Server fuer /lobby und /hub (wird von /bp setup erkannt)
+lobby-server: ''
+
+game:
+  min-players: 2
+  max-players: 24
+  # Spieler kommen beim Betreten des Servers automatisch ins Spiel
+  autojoin: true
+  lobby-countdown: 20
+  end-seconds: 10
+  # requeue = nach dem Spiel direkt in die naechste Runde | lobby = zurueck auf den Lobby-Server
+  after-game: requeue
+  # Tanzzeit in Sekunden: Start, Abzug pro Runde, Minimum
+  dance-start: 7
+  dance-step: 0.4
+  dance-min: 3
+  # Zeit zum Finden der Farbe: Start, Abzug pro Runde, Minimum
+  find-start: 5
+  find-step: 0.3
+  find-min: 1.2
+  # Wahrscheinlichkeit fuer eine Sonderrunde (ab Runde 3) und fuer ein Power-up
+  modifier-chance: 0.35
+  powerup-chance: 0.5
+
+music:
+  enabled: true
+  # Eigene Notenblock-Beats. Jeder Name ergibt ein eigenes Stueck - Namen einfach ergaenzen.
+  songs:
+    - Neon Nights
+    - Pixel Parade
+    - Disco Drache
+    - Tanzfieber
+    - Bass im Block
+    - Sternenstaub
+    - Konfetti Kanone
+    - Mitternacht
+    - Turbo Tango
+    - Regenbogen Rave
+    - Wolke Sieben
+    - Glitzer Gewitter
+
+# Coins ueber das LobbySystem (nur wenn es auf diesem Server laeuft)
+coins:
+  win: 50
+  per-round: 2
+  participation: 10
+
+# Name, unter dem sich der Server beim LobbySystem meldet
+lobbysystem-game-id: blockparty
+
+scoreboard: true
+
+# Wird mit /bp hologram gesetzt
+hologram: ''

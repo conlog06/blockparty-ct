@@ -1,0 +1,27 @@
+name: BlockParty
+version: '${project.version}'
+main: de.crafterteam.blockparty.BlockPartyPlugin
+api-version: '1.21'
+author: CrafterTeam
+description: BlockParty - tanzen, Farbe finden, nicht fallen
+softdepend: [LobbySystem, LuckPerms, Turnier, Multiverse-Core]
+commands:
+  blockparty:
+    description: BlockParty
+    aliases: [bp]
+  lobby:
+    description: Zur Lobby
+  hub:
+    description: Zur Lobby
+  stats:
+    description: BlockParty-Statistik
+  bptroll:
+    description: Harmlose Troll-Effekte
+    permission: blockparty.troll
+permissions:
+  blockparty.admin:
+    description: Setup, Start/Stopp, Arenen, Boeden
+    default: op
+  blockparty.troll:
+    description: /bptroll benutzen
+    default: op
