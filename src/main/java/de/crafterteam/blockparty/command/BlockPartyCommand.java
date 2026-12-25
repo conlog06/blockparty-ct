@@ -137,6 +137,15 @@ public class BlockPartyCommand implements CommandExecutor, TabCompleter {
                     if (song.steps.size() != 128) throw new IllegalStateException("Stück " + name + " hat " + song.steps.size() + " Schritte");
                     songs++;
                 }
+                // Bauplan der Disco und alle Farben der Lichtshow in mehreren Größen
+                java.util.Set<String> blocks = new java.util.HashSet<>();
+                for (int size : new int[]{12, 32, 64}) {
+                    de.crafterteam.blockparty.arena.DiscoLayout layout = new de.crafterteam.blockparty.arena.DiscoLayout(0, size - 1, 0, size - 1, 64);
+                    layout.build((x, y, z, data) -> blocks.add(data));
+                }
+                for (FloorColor c : FloorColor.values()) blocks.add(c.name().toLowerCase(Locale.ROOT) + "_stained_glass");
+                for (String data : blocks) org.bukkit.Bukkit.createBlockData(data);
+                Msg.send(sender, "Disco ok: " + blocks.size() + " Blockarten.");
                 Msg.send(sender, "Selbsttest ok: " + patterns + " Muster, " + songs + " Stücke.");
             }
             case "reload" -> {
@@ -190,7 +199,7 @@ public class BlockPartyCommand implements CommandExecutor, TabCompleter {
             return;
         }
         if (args.length < 3 || !args[2].matches("[A-Za-z0-9_\\-]{1,24}")) {
-            Msg.error(sender, "Nutzung: /bp arena <generate|create|pos1|pos2|spawn|spectator|delete> <Name>");
+            Msg.error(sender, "Nutzung: /bp arena <generate|disco|create|pos1|pos2|spawn|spectator|delete> <Name>");
             return;
         }
         String name = args[2];
@@ -221,6 +230,20 @@ public class BlockPartyCommand implements CommandExecutor, TabCompleter {
         }
         if (a == null) {
             Msg.error(sender, "Arena nicht gefunden.");
+            return;
+        }
+        if (action.equals("disco")) {
+            de.crafterteam.blockparty.game.Game game = plugin.games().get(name);
+            if (!plugin.arenas().ownWorld(a)) {
+                Msg.error(sender, "Das geht nur bei automatisch gebauten Arenen (/bp arena generate), damit deine eigene Map nicht überschrieben wird.");
+            } else if (game != null && game.state() != de.crafterteam.blockparty.game.Game.State.WAITING) {
+                Msg.error(sender, "In dieser Arena läuft gerade ein Spiel.");
+            } else {
+                plugin.arenas().disco(a);
+                plugin.arenas().save();
+                if (game != null) game.resetShow();
+                Msg.send(sender, "Arena <white>" + a.name + " <gray>ist jetzt eine Disco.");
+            }
             return;
         }
         if (action.equals("delete")) {
@@ -351,7 +374,7 @@ public class BlockPartyCommand implements CommandExecutor, TabCompleter {
                 options.addAll(List.of("join", "leave", "stats", "top"));
                 if (admin) options.addAll(List.of("setup", "start", "stop", "arena", "floor", "hologram", "reload"));
             } else if (args.length == 2 && admin && args[0].equalsIgnoreCase("arena")) {
-                options.addAll(List.of("generate", "create", "pos1", "pos2", "spawn", "spectator", "delete", "list"));
+                options.addAll(List.of("generate", "disco", "create", "pos1", "pos2", "spawn", "spectator", "delete", "list"));
             } else if (args.length == 2 && admin && args[0].equalsIgnoreCase("floor")) {
                 options.addAll(List.of("save", "delete", "list"));
             } else if (args.length == 3 && admin && args[0].equalsIgnoreCase("arena")) {

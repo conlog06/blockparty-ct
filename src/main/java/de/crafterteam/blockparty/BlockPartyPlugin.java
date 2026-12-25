@@ -80,6 +80,8 @@ public class BlockPartyPlugin extends JavaPlugin implements PluginMessageListene
                 Arena made = arenas.generate("party", 32);
                 if (made != null) getLogger().info("Standard-Arena 'party' (32x32) automatisch gebaut.");
             }
+            int upgraded = arenas.upgrade();
+            if (upgraded > 0) getLogger().info(upgraded + " Arena(en) zur Disco ausgebaut.");
             lobby.init(this);
             games.start();
             hologram.start();

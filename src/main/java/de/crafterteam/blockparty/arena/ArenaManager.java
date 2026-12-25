@@ -7,6 +7,8 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
+import org.bukkit.block.Block;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.generator.ChunkGenerator;
@@ -14,6 +16,7 @@ import org.bukkit.generator.ChunkGenerator;
 import java.io.File;
 import java.io.IOException;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -52,6 +55,7 @@ public class ArenaManager {
             a.pos2 = Msg.parse(sec.getString("pos2"));
             a.spawn = Msg.parse(sec.getString("spawn"));
             a.spectator = Msg.parse(sec.getString("spectator"));
+            a.style = sec.getString("style", "");
             arenas.put(key.toLowerCase(Locale.ROOT), a);
         }
     }
@@ -64,6 +68,7 @@ public class ArenaManager {
             sec.set("pos2", Msg.format(a.pos2));
             sec.set("spawn", Msg.format(a.spawn));
             sec.set("spectator", Msg.format(a.spectator));
+            if (!a.style.isEmpty()) sec.set("style", a.style);
         }
         try {
             plugin.getDataFolder().mkdirs();
@@ -114,7 +119,7 @@ public class ArenaManager {
 
     /**
      * Baut eine fertige Arena in einer eigenen leeren Welt: 32x32-Tanzfläche mit unsichtbarer Bande,
-     * damit man nur durch Löcher im Boden fällt.
+     * damit man nur durch Löcher im Boden fällt. Je nach setup.arena-style kommt die Disco-Halle dazu.
      */
     public Arena generate(String name, int size) {
         World w = world();
@@ -123,7 +128,7 @@ public class ArenaManager {
             plugin.getConfig().set("setup.arena-world", true);
             plugin.saveConfig();
         }
-        int offset = arenas.size() * 200;
+        int offset = freeOffset();
         int half = size / 2, y = 64;
         int x1 = offset - half, x2 = offset + half - 1, z1 = -half, z2 = half - 1;
         for (int x = x1 - 1; x <= x2 + 1; x++) {
@@ -143,7 +148,79 @@ public class ArenaManager {
         a.pos2 = new Location(w, x2, y, z2);
         a.spawn = new Location(w, offset + 0.5, y + 1, 0.5);
         a.spectator = new Location(w, offset + 0.5, y + 12, 0.5);
+        if (discoWanted()) disco(a);
         save();
         return a;
+    }
+
+    /** Erster Platz in der Arena-Welt, an dem noch keine Arena steht. */
+    private int freeOffset() {
+        for (int offset = 0; ; offset += 200) {
+            boolean free = true;
+            for (Arena a : arenas.values())
+                if (ownWorld(a) && a.maxX() > offset - 100 && a.minX() < offset + 100) free = false;
+            if (free) return offset;
+        }
+    }
+
+    // ---------------------------------------------------------------- Disco
+
+    public boolean discoWanted() {
+        return "disco".equalsIgnoreCase(plugin.getConfig().getString("setup.arena-style", "disco"));
+    }
+
+    /** Nur in der eigenen Arena-Welt wird gebaut, damit keine fremde Map überschrieben wird. */
+    public boolean ownWorld(Arena a) {
+        return a.validate() == null && a.world().getName().equals(WORLD);
+    }
+
+    /** Baut die Disco-Halle um eine Arena. Alles im Bereich der Halle wird ersetzt. */
+    public boolean disco(Arena a) {
+        if (!ownWorld(a)) return false;
+        World w = a.world();
+        DiscoLayout layout = a.layout();
+        int[] b = layout.bounds();
+        for (int x = b[0]; x <= b[3]; x++)
+            for (int z = b[2]; z <= b[5]; z++)
+                for (int y = b[1]; y <= b[4]; y++) {
+                    if (y == a.floorY() && x >= a.minX() && x <= a.maxX() && z >= a.minZ() && z <= a.maxZ()) continue;
+                    Block block = w.getBlockAt(x, y, z);
+                    if (!block.getType().isAir()) block.setType(Material.AIR, false);
+                }
+        Map<String, BlockData> cache = new HashMap<>();
+        layout.build((x, y, z, data) -> w.getBlockAt(x, y, z).setBlockData(cache.computeIfAbsent(data, Bukkit::createBlockData), false));
+        // Blick auf das DJ-Pult
+        Location center = a.center();
+        a.spawn = new Location(w, center.getX(), a.floorY() + 1, center.getZ(), 180f, 0f);
+        a.spectator = new Location(w, center.getX(), a.floorY() + 9, a.maxZ() - 1, 180f, 25f);
+        a.style = "disco";
+        return true;
+    }
+
+    /** Rüstet alte automatisch gebaute Arenen nach, solange drumherum noch niemand etwas gebaut hat. */
+    public int upgrade() {
+        if (!discoWanted()) return 0;
+        int count = 0;
+        for (Arena a : arenas.values()) if (!a.disco() && ownWorld(a) && untouched(a) && disco(a)) count++;
+        if (count > 0) save();
+        return count;
+    }
+
+    private boolean untouched(Arena a) {
+        World w = a.world();
+        int[] b = a.layout().bounds();
+        for (int x = b[0]; x <= b[3]; x++)
+            for (int z = b[2]; z <= b[5]; z++) {
+                boolean floor = x >= a.minX() - 1 && x <= a.maxX() + 1 && z >= a.minZ() - 1 && z <= a.maxZ() + 1;
+                boolean inside = x >= a.minX() && x <= a.maxX() && z >= a.minZ() && z <= a.maxZ();
+                for (int y = b[1]; y <= b[4]; y++) {
+                    if (inside && y == a.floorY()) continue;
+                    Material m = w.getBlockAt(x, y, z).getType();
+                    if (m.isAir()) continue;
+                    if (floor && !inside && (m == Material.BLACK_CONCRETE && y == a.floorY() || m == Material.BARRIER)) continue;
+                    return false;
+                }
+            }
+        return true;
     }
 }
