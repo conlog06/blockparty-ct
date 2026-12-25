@@ -260,7 +260,7 @@ public class Game {
 
     /** Lichtshow der Disco-Arena passend zur Spielphase. */
     private void tickShow() {
-        if (!arena.disco() || !plugin.getConfig().getBoolean("show.enabled", true)) return;
+        if (!arena.disco() || arena.world().getPlayers().isEmpty() || !plugin.getConfig().getBoolean("show.enabled", true)) return;
         if (show == null) show = new DiscoShow(arena);
         DiscoLayout.Mode mode = switch (state) {
             case WAITING, STARTING -> DiscoLayout.Mode.IDLE;

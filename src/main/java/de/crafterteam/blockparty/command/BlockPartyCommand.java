@@ -146,6 +146,19 @@ public class BlockPartyCommand implements CommandExecutor, TabCompleter {
                 for (FloorColor c : FloorColor.values()) blocks.add(c.name().toLowerCase(Locale.ROOT) + "_stained_glass");
                 for (String data : blocks) org.bukkit.Bukkit.createBlockData(data);
                 Msg.send(sender, "Disco ok: " + blocks.size() + " Blockarten.");
+                // Lichtshow einmal durch alle Phasen und Farben schalten; steht am Ende auf der letzten Farbe
+                for (Arena a : plugin.arenas().all()) {
+                    de.crafterteam.blockparty.game.Game game = plugin.games().get(a.name);
+                    if (!a.disco() || !plugin.arenas().ownWorld(a) || game == null || game.state() != de.crafterteam.blockparty.game.Game.State.WAITING) continue;
+                    de.crafterteam.blockparty.arena.DiscoShow show = new de.crafterteam.blockparty.arena.DiscoShow(a);
+                    for (de.crafterteam.blockparty.arena.DiscoLayout.Mode mode : de.crafterteam.blockparty.arena.DiscoLayout.Mode.values())
+                        if (mode != de.crafterteam.blockparty.arena.DiscoLayout.Mode.FIND)
+                            for (int i = 0; i < 20; i++) show.tick(mode, null, 2, true);
+                    for (FloorColor c : FloorColor.values())
+                        show.tick(de.crafterteam.blockparty.arena.DiscoLayout.Mode.FIND, c.name().toLowerCase(Locale.ROOT), 2, true);
+                    game.resetShow();
+                    Msg.send(sender, "Lichtshow ok: " + a.name);
+                }
                 Msg.send(sender, "Selbsttest ok: " + patterns + " Muster, " + songs + " Stücke.");
             }
             case "reload" -> {

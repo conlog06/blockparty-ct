@@ -42,7 +42,7 @@ public class DiscoShow {
      */
     public void tick(DiscoLayout.Mode mode, String target, int passed, boolean beams) {
         World w = arena.world();
-        if (w == null || w.getPlayers().isEmpty()) return;
+        if (w == null) return;
         boolean changed = mode != this.mode || (target != null && !target.equals(this.target));
         this.mode = mode;
         this.target = target;

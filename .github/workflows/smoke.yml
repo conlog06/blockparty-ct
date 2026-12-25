@@ -25,16 +25,17 @@ jobs:
           echo "eula=true" > eula.txt
           mkdir plugins && cp ../target/BlockParty-*.jar plugins/
           H() { grep -n -iE "blockparty|exception|error|passed|failed|overloaded" $1 | cut -c1-260 | tail -60; }
-          chk() { echo "execute in minecraft:blockparty_arena run forceload add -30 -30 30 30"; sleep 4; for t in "-12 70 -29 black_stained_glass" "0 67 -24 repeater" "0 75 0 iron_block" "17 64 0 magenta_stained_glass" "-21 65 5 purpur_stairs" "0 66 21 smooth_quartz_slab" "1 68 1 light"; do set -- $t; echo "execute in minecraft:blockparty_arena if block $1 $2 $3 $4 run say PASSED $4"; done; sleep 1; }
+          chk() { echo "execute in minecraft:blockparty_arena run forceload add -30 -30 30 30"; sleep 4; for t in "-12 70 -29 $G" "16 64 0 $G" "0 68 -24 repeater" "-21 65 5 purpur_stairs" "0 66 21 smooth_quartz_slab" "1 68 1 light"; do set -- $t; echo "execute in minecraft:blockparty_arena if block $1 $2 $3 $4 run say PASSED $4"; done; sleep 1; }
           # 1) neue Arena im schlichten Stil, wie bei alten Servern
           mkdir -p plugins/BlockParty && cp ../src/main/resources/config.yml plugins/BlockParty/ && sed -i 's/arena-style: disco/arena-style: schlicht/' plugins/BlockParty/config.yml
           (sleep 100; echo "bp arena list"; sleep 2; echo stop) | timeout 300 java -Xmx2G -jar paper.jar --nogui > o1.log 2>&1 || true
           H o1.log; cat plugins/BlockParty/arenas.yml; grep -q "party (32x32) bereit" o1.log; ! grep -q disco plugins/BlockParty/arenas.yml
           # 2) Update: wird automatisch zur Disco
           sed -i 's/arena-style: schlicht/arena-style: disco/' plugins/BlockParty/config.yml
-          (sleep 60; chk; for c in "bp selftest" "bp arena generate zwei 12" "bp arena disco zwei" "bp arena delete party" "bp arena generate drei 64" "bp arena list" "bp start"; do echo "$c"; sleep 3; done; sleep 30; echo stop) | timeout 300 java -Xmx2G -jar paper.jar --nogui > o2.log 2>&1 || true
+          (sleep 60; G=black_stained_glass; echo "bp selftest"; sleep 5; chk; for c in "bp selftest" "bp arena generate zwei 12" "bp arena disco zwei" "bp arena delete party" "bp arena generate drei 64" "bp arena list" "bp start"; do echo "$c"; sleep 3; done; sleep 30; echo stop) | timeout 300 java -Xmx2G -jar paper.jar --nogui > o2.log 2>&1 || true
           H o2.log; cat plugins/BlockParty/arenas.yml
           grep -q "1 Arena(en) zur Disco ausgebaut" o2.log
+          grep -q "Lichtshow ok: party" o2.log; [ $(grep -c PASSED o2.log) = 6 ]
           grep -q "Disco ok" o2.log; grep -q "Selbsttest ok: 18 Muster, 12 Stücke" o2.log
           grep -q "drei (64x64) bereit" o2.log
           # 3) Neustart: kein erneuter Umbau
