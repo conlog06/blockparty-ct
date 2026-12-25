@@ -6,7 +6,7 @@ darauf steht, fällt. Der Letzte gewinnt. Neuaufbau des alten BlockParty-Plugins
 ## Einrichten
 
 1. `BlockParty-<Version>.jar` aus den [Releases](../../releases) in `plugins/` legen und den Server starten.
-2. Fertig. Beim ersten Start baut das Plugin eine 32x32-Arena in der Welt `blockparty_arena` und übernimmt den
+2. Fertig. Beim ersten Start baut das Plugin eine Disco mit 32x32-Tanzfläche in der Welt `blockparty_arena` und übernimmt den
    MySQL-Zugang aus dem LobbySystem (falls dort MySQL aktiv ist). Spieler kommen beim Betreten automatisch ins Spiel.
 
 `/bp setup` zeigt, ob noch etwas fehlt, und erkennt den Lobby-Server für `/lobby` und `/hub`.
@@ -38,12 +38,22 @@ BlockParty-Server ändert sich nichts.
 |---|---|
 | `/bp join` · `/bp leave` · `/stats [Spieler]` · `/bp top` · `/lobby` · `/hub` | alle |
 | `/bp setup` · `/bp start` · `/bp stop` · `/bp reload` · `/bp hologram [remove]` | `blockparty.admin` |
-| `/bp arena generate <Name> [Größe]` · `/bp arena create\|pos1\|pos2\|spawn\|spectator\|delete <Name>` · `/bp arena list` | `blockparty.admin` |
+| `/bp arena generate <Name> [Größe]` · `/bp arena disco <Name>` · `/bp arena create\|pos1\|pos2\|spawn\|spectator\|delete <Name>` · `/bp arena list` | `blockparty.admin` |
 | `/bp floor save\|delete <Name>` · `/bp floor list` | `blockparty.admin` |
 | `/bptroll <Spieler> <Effekt\|random>` | `blockparty.troll` |
 
 Eigene Arena: `/bp arena create <Name>`, dann auf zwei gegenüberliegenden Ecken der Tanzfläche stehend `pos1` und
 `pos2` setzen (gleiche Höhe, 8x8 bis 80x80). Die Fläche wird vom Plugin mit Beton bemalt.
+
+## Disco-Arena
+
+Automatisch gebaute Arenen sind eine komplette Halle: LED-Wand, DJ-Pult, Boxentürme, Tribünen, Bar, Discokugel und
+Neonröhren. Die Lichtshow läuft mit dem Spiel mit: Equalizer beim Tanzen, die angesagte Farbe beim Suchen, Rot beim
+Abräumen, Gold für den Sieger.
+
+Ältere Arenen in der Welt `blockparty_arena` werden beim Start nachgerüstet, wenn drumherum nichts gebaut wurde. Sonst
+geht es mit `/bp arena disco <Name>` (ersetzt alles im Bereich der Halle). Eigene Maps werden nie umgebaut.
+`setup.arena-style: schlicht` baut nur die Tanzfläche, `show.enabled` und `show.beams` schalten die Lichtshow.
 
 ## Einstellungen
 

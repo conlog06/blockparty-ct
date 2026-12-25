@@ -2,6 +2,8 @@ package de.crafterteam.blockparty.game;
 
 import de.crafterteam.blockparty.BlockPartyPlugin;
 import de.crafterteam.blockparty.arena.Arena;
+import de.crafterteam.blockparty.arena.DiscoLayout;
+import de.crafterteam.blockparty.arena.DiscoShow;
 import de.crafterteam.blockparty.bridge.TurnierHook;
 import de.crafterteam.blockparty.music.MusicPlayer;
 import de.crafterteam.blockparty.music.Song;
@@ -102,6 +104,7 @@ public class Game {
     private Location powerUpBlock;
     private boolean forced;
     private BukkitTask task;
+    private DiscoShow show;
 
     public Game(BlockPartyPlugin plugin, Arena arena) {
         this.plugin = plugin;
@@ -252,6 +255,27 @@ public class Game {
                 if (ticksLeft <= 0) backToWaiting();
             }
         }
+        tickShow();
+    }
+
+    /** Lichtshow der Disco-Arena passend zur Spielphase. */
+    private void tickShow() {
+        if (!arena.disco() || arena.world().getPlayers().isEmpty() || !plugin.getConfig().getBoolean("show.enabled", true)) return;
+        if (show == null) show = new DiscoShow(arena);
+        DiscoLayout.Mode mode = switch (state) {
+            case WAITING, STARTING -> DiscoLayout.Mode.IDLE;
+            case DANCE -> DiscoLayout.Mode.DANCE;
+            case FIND -> DiscoLayout.Mode.FIND;
+            case CLEAR -> DiscoLayout.Mode.CLEAR;
+            case ENDING -> DiscoLayout.Mode.WIN;
+        };
+        show.tick(mode, mode == DiscoLayout.Mode.FIND ? target.name().toLowerCase(java.util.Locale.ROOT) : null, PERIOD,
+                plugin.getConfig().getBoolean("show.beams", true));
+    }
+
+    /** Nach einem Umbau der Arena: Lichtshow neu aufsetzen. */
+    public void resetShow() {
+        show = null;
     }
 
     private void tickWaiting() {

@@ -66,5 +66,14 @@ lobbysystem-game-id: blockparty
 
 scoreboard: true
 
+setup:
+  # disco = Halle mit DJ-Pult, LED-Wand, Tribuenen und Bar | schlicht = nur die Tanzflaeche
+  arena-style: disco
+
+# Lichtshow in der Disco-Arena. beams = farbige Lichtstrahlen der Discokugel (Partikel)
+show:
+  enabled: true
+  beams: true
+
 # Wird mit /bp hologram gesetzt
 hologram: ''

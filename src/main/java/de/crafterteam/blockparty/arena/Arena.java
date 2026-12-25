@@ -12,6 +12,16 @@ public class Arena {
     /** Startpunkt auf der Fläche (leer = Mitte) */
     public Location spawn;
     public Location spectator;
+    /** "disco" = Halle mit Lichtshow, sonst leer */
+    public String style = "";
+
+    public boolean disco() {
+        return "disco".equals(style);
+    }
+
+    public DiscoLayout layout() {
+        return new DiscoLayout(minX(), maxX(), minZ(), maxZ(), floorY());
+    }
 
     public World world() {
         return pos1 == null ? null : pos1.getWorld();
