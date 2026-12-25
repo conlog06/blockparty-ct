@@ -43,6 +43,8 @@ public class BlockPartyPlugin extends JavaPlugin implements PluginMessageListene
     public void onEnable() {
         boolean fresh = !new File(getDataFolder(), "config.yml").exists();
         saveDefaultConfig();
+        // gemeinsamer Server: MySQL-Zugangsdaten aus der Turnier-Config übernehmen (stehen dann nur an einer Stelle)
+        if (de.crafterteam.blockparty.bridge.TurnierHook.mysql(getConfig(), "storage.mysql")) getConfig().set("storage.type", "mysql");
         if (fresh && importMysql()) {
             saveConfig();
             getLogger().info("MySQL-Zugang aus dem LobbySystem übernommen.");
