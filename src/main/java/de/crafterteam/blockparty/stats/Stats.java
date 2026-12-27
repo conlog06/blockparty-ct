@@ -41,7 +41,7 @@ public class Stats {
         FileConfiguration cfg = plugin.getConfig();
         if ("mysql".equalsIgnoreCase(cfg.getString("storage.type", "sqlite"))) {
             url = "jdbc:mysql://" + cfg.getString("storage.mysql.host", "localhost") + ":" + cfg.getInt("storage.mysql.port", 3306) + "/"
-                    + cfg.getString("storage.mysql.database", "crafterteam") + "?useSSL=false&autoReconnect=true&characterEncoding=utf8&allowPublicKeyRetrieval=true";
+                    + cfg.getString("storage.mysql.database", "crafterteam") + "?useSSL=false&autoReconnect=true&characterEncoding=utf8&allowPublicKeyRetrieval=true&connectTimeout=5000";
             user = cfg.getString("storage.mysql.user", "root");
             password = cfg.getString("storage.mysql.password", "");
         } else {
@@ -55,8 +55,13 @@ public class Stats {
     }
 
     private synchronized Connection connection() throws SQLException {
-        if (connection == null || connection.isClosed() || !connection.isValid(2))
+        if (connection == null || connection.isClosed() || !connection.isValid(2)) {
+            if (connection != null) try {
+                connection.close();   // kaputte Verbindung freigeben, sonst sammeln sie sich an
+            } catch (SQLException ignored) {
+            }
             connection = user == null ? DriverManager.getConnection(url) : DriverManager.getConnection(url, user, password);
+        }
         return connection;
     }
 
@@ -76,22 +81,35 @@ public class Stats {
     }
 
     private synchronized Row load(String column, String value) {
-        try (PreparedStatement ps = connection().prepareStatement(
-                "select uuid, name, wins, games, rounds, best_round, streak, best_streak from blockparty_stats where " + column + " = ?")) {
-            ps.setString(1, value);
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? read(rs) : null;
-            }
+        try {
+            return read(column, value);
         } catch (SQLException e) {
             plugin.getLogger().log(Level.WARNING, "Statistik konnte nicht gelesen werden", e);
             return null;
         }
     }
 
+    private synchronized Row read(String column, String value) throws SQLException {
+        try (PreparedStatement ps = connection().prepareStatement(
+                "select uuid, name, wins, games, rounds, best_round, streak, best_streak from blockparty_stats where " + column + " = ?")) {
+            ps.setString(1, value);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? read(rs) : null;
+            }
+        }
+    }
+
     /** Zählt ein beendetes Spiel. */
     public void record(UUID id, String name, boolean won, int roundsSurvived) {
         async(() -> {
-            Row old = load("uuid", id.toString());
+            Row old;
+            try {
+                old = read("uuid", id.toString());
+            } catch (SQLException e) {
+                // nicht mit „0 + dieses Spiel“ überschreiben
+                plugin.getLogger().log(Level.WARNING, "Spiel von " + name + " nicht gezählt – Datenbank nicht lesbar", e);
+                return;
+            }
             int wins = (old == null ? 0 : old.wins()) + (won ? 1 : 0);
             int streak = won ? (old == null ? 0 : old.streak()) + 1 : 0;
             synchronized (this) {
